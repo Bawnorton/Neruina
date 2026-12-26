@@ -94,3 +94,12 @@ deps.http_core="4.4"
 deps.http_client="4.5"
 
 mod.compatible_versions=["26.3", ]
+
+["26.4.1"]
+deps.neoforge="26.4.1.5-beta"
+deps.fabric_api="0.170.1+26.4.1"
+deps.configurable="3.5.3+26.4.1"
+deps.http_core="4.4"
+deps.http_client="4.5"
+
+mod.compatible_versions=["26.4.1", ]
