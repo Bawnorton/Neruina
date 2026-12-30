@@ -71,7 +71,7 @@ loom {
     runConfigs.all {
         ideConfigGenerated(true)
         runDir = "../../run"
-        appendProjectPathToConfigName = false
+        appendProjectPathToDisplayName = false
     }
 
     runConfigs["client"].apply {
