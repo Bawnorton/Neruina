@@ -2,8 +2,8 @@
 
 ### This is a mod that prevents ticking crashes from bricking worlds.
 
-[![Modrinth](https://img.shields.io/modrinth/dt/neruina?colour=00AF5C&label=downloads&logo=modrinth)](https://modrinth.com/mod/neruina)
-[![CurseForge](https://cf.way2muchnoise.eu/full_851046_downloads.svg)](https://curseforge.com/minecraft/mc-mods/neruina)
+[![Modrinth](https://img.shields.io/modrinth/dt/neruina?&label=downloads&logo=modrinth)](https://modrinth.com/mod/neruina)
+[![CurseForge](https://img.shields.io/curseforge/dt/851046?&label=downloads&logo=curseforge)](https://curseforge.com/minecraft/mc-mods/neruina)
 
 ### When an Entity, Block or Item causes a ticking crash:
 - That Entity will be suspended and no longer tick, you can still interact with the entity but cannot attack it.

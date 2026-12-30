@@ -11,6 +11,9 @@ license = "${mod_license}"
     logoFile = "assets/${mod_id}/icon.png"
     authors = "Bawnorton"
 
+[[mixins]]
+    config = "${mod_id}.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId = "neoforge"
     type = "required"
@@ -25,4 +28,4 @@ license = "${mod_license}"
 [[dependencies.${mod_id}]]
     modId = "configurable"
     type = "required"
-    versionRange = "[3.5.1,)"
+    versionRange = "[${configurable},)"

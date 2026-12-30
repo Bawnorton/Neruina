@@ -15,7 +15,6 @@ import com.google.gson.JsonObject;
 import com.sun.net.httpserver.HttpServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
@@ -143,11 +142,7 @@ public final class GithubAuthManager {
 	}
 
 	private static String getAuthorisationCode(LoginRecord record) throws IOException, AbortedException {
-		//? if forge || neoforge && <=1.21.1 {
-		/*String state = RandomStringUtils.randomAlphabetic(8);
-		*///?} else {
-		String state = RandomStringUtils.secure().nextAlphabetic(8);
-		//?}
+		String state = UUID.randomUUID().toString();
 		HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
 
 		AtomicReference<String> code = new AtomicReference<>();

@@ -3,27 +3,23 @@
 import neruina.utils.*
 
 plugins {
-    kotlin("jvm")
+    `java-library`
     `maven-publish`
     id("neruina.common")
     id("fabric-loom")
     id("me.modmuss50.mod-publish-plugin")
-    id("com.google.devtools.ksp") version "2.2.0-2.0.2"
-    id("dev.kikugie.fletching-table.fabric") version "0.1.0-alpha.15"
-    id("dev.isxander.secrets") version "0.1.0"
+    id("dev.kikugie.fletching-table.mixin")
+    id("dev.kikugie.fletching-table.fabric")
+    id("dev.isxander.secrets")
 }
 
 repositories {
-    mavenLocal()
     maven("https://maven.bawnorton.com/releases")
-    maven("https://maven.parchmentmc.org")
-    maven("https://repo.jenkins-ci.org/public/")
-    maven("https://api.modrinth.com/maven")
-    maven("https://cursemaven.com")
+    maven("https://maven.kikugie.dev/releases")
 }
 
-val minecraft: String by project
-val loader: String by project
+val minecraft = property("minecraft") as String
+val loader = property("loader") as String
 
 sc.properties.tags(minecraft)
 
@@ -38,20 +34,18 @@ dependencies {
         }
     })
 
-    modImplementation("net.fabricmc:fabric-loader:0.18.2")
+    modImplementation("net.fabricmc:fabric-loader:${deps("fabric_loader")}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${deps("fabric_api")}")
 
-    deps("kohsuke_github") {
-        include(implementation("org.kohsuke:github-api:$it")!!)
+    reportingLibraries().forEach { library ->
+        include(implementation(library) { isTransitive = false })
     }
-    deps("http_core") {
-        include(implementation("org.apache.httpcomponents:httpcore:$it")!!)
-    }
-    deps("http_client") {
-        include(implementation("org.apache.httpcomponents:httpclient:$it")!!)
-    }
-    deps("configurable") {
-        modImplementation(annotationProcessor("com.bawnorton.configurable:configurable-$loader:$it")!!)
+
+    configureConfigurable("modImplementation")
+
+    deps("configurable_mc") {
+        localRuntime("org.quiltmc.parsers:gson:${deps("quilt_parsers")}")
+        localRuntime("com.electronwill.night-config:toml:${deps("night_config")}")
     }
 }
 
@@ -70,52 +64,43 @@ loom {
     fabricApi {
         configureDataGeneration {
             createRunConfiguration = true
+            addToResources = false
             client = true
             modId = mod("id")
         }
     }
 
     runConfigs.all {
-        ideConfigGenerated(true)
-        runDir = "../../run"
+        generateRunConfig = true
+        runDirectory = rootProject.layout.projectDirectory.dir("run")
         appendProjectPathToDisplayName = false
     }
 
     runConfigs["client"].apply {
-        programArgs("--username=Bawnorton", "--uuid=17c06cab-bf05-4ade-a8d6-ed14aaf70545")
-        name = "Fabric Client $minecraft"
+        programArguments.addAll("--username=Bawnorton", "--uuid=17c06cab-bf05-4ade-a8d6-ed14aaf70545")
+        displayName = "Fabric Client $minecraft"
     }
 
     runConfigs["server"].apply {
-        name = "Fabric Server $minecraft"
+        displayName = "Fabric Server $minecraft"
     }
 
     runConfigs["datagen"].apply {
-        name = "Fabric Data Generation $minecraft"
+        runDirectory = layout.projectDirectory.dir("run/datagen")
+        displayName = "Fabric Data Generation $minecraft"
     }
 
     afterEvaluate {
-        runConfigs.configureEach {
-            applyMixinDebugSettings(::vmArg, ::property)
+        runConfigs.matching { it.name == "client" || it.name == "server" }.configureEach {
+            applyMixinDebugSettings(jvmArguments, systemProperties)
         }
-    }
-
-    mixin {
-        useLegacyMixinAp = true
     }
 }
 
 fletchingTable {
-    fabric {
-        entrypointMappings.put("fabric-datagen", "net.fabricmc.fabric.api.datagen.v1.FabricDataGeneratorEntrypoint")
-    }
-
-    mixins.register("main") {
-        mixin("default", "${mod("id")}.mixins.json")
-    }
-
-    j52j.register("main") {
-        extension("json", "*.json5")
+    fabric.configure(sourceSets.main) {}
+    mixins.configure(sourceSets.main) {
+        mixin("${mod("id")}.mixins.json")
     }
 }
 
@@ -129,14 +114,6 @@ stonecutter {
 }
 
 tasks {
-    remapJar {
-        dependsOn("runDatagen")
-    }
-
-    named<Jar>("sourcesJar") {
-        dependsOn("runDatagen")
-    }
-
     register<Copy>("buildAndCollect") {
         group = "build"
         from(remapJar.map { it.archiveFile })
@@ -145,12 +122,8 @@ tasks {
     }
 
     processResources {
-        exclude("**/neoforge.mods.toml, **/mods.toml", "neruina-forge.mixins.json")
+        exclude("META-INF/neoforge.mods.toml", "META-INF/mods.toml", "${mod("id")}-forge.mixins.json")
     }
-}
-
-val isPublishing = gradle.startParameter.taskNames.any {
-    it.contains("publish", ignoreCase = true)
 }
 
 extensions.configure<PublishingExtension> {
@@ -159,7 +132,7 @@ extensions.configure<PublishingExtension> {
             name = "bawnorton"
             url = uri("https://maven.bawnorton.com/releases")
 
-            if(isPublishing) {
+            if (isPublishing()) {
                 credentials {
                     username = onePassword["op://Private/Maven API Key/username"].get()
                     password = onePassword["op://Private/Maven API Key/credential"].get()
@@ -197,7 +170,7 @@ publishMods {
         projectId = property("publishing.modrinth") as String
         accessToken = mrTokenProvider
         minecraftVersions.addAll(compatibleVersions)
-        requires("configurable")
+        if (deps("configurable_mc") != null) requires("configurable")
     }
 
     curseforge {
@@ -205,6 +178,6 @@ publishMods {
         accessToken = cfTokenProvider
         minecraftVersions.addAll(compatibleVersions)
         server.set(true)
-        requires("configurable")
+        if (deps("configurable_mc") != null) requires("configurable")
     }
 }

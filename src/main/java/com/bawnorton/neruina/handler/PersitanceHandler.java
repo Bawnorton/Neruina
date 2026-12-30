@@ -40,7 +40,7 @@ public final class PersitanceHandler extends SavedData {
 
 	//? if >1.21.1 {
 	private static final SavedDataType<PersitanceHandler> type = new SavedDataType<>(
-			//$ if >=26.1 'ResourceLocation.fromNamespaceAndPath(Neruina.MOD_ID, "persistance"),' else 'Neruina.MOD_ID,'
+			//$ if >=26.1 'Identifier.fromNamespaceAndPath(Neruina.MOD_ID, "persistance"),' else 'Neruina.MOD_ID,'
 			Identifier.fromNamespaceAndPath(Neruina.MOD_ID, "persistance"),
 			PersitanceHandler::new,
 			CODEC,

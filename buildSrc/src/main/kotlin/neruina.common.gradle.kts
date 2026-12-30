@@ -16,7 +16,37 @@ val split = name.lastIndexOf('-')
 val minecraft: String = name.substring(0, split)
 val loader = name.substring(split + 1)
 
+repositories {
+    mavenCentral()
+    maven("https://maven.quiltmc.org/repository/release/") {
+        content { includeGroup("org.quiltmc.parsers") }
+    }
+    maven("https://maven.neoforged.net/releases/") {
+        content { includeGroup("org.parchmentmc.data") }
+    }
+    maven("https://api.modrinth.com/maven") {
+        content { includeModule("maven.modrinth", "configurable") }
+    }
+}
+
 tasks {
+    val datagen = when (loader) {
+        "forge" -> ":${minecraft}-fabric:runDatagen"
+        "fabric" -> "runDatagen"
+        else -> "runData"
+    }
+    val packDir = if (loader == "forge") "../${minecraft}-fabric" else "."
+    val metadata = layout.projectDirectory.file("$packDir/src/main/generated/pack.mcmeta")
+    withType<Jar>().matching { it.name == "jar" || it.name == "sourcesJar" }.configureEach {
+        dependsOn(datagen)
+        inputs.file(metadata)
+        val description = requireNotNull(mod("description"))
+        inputs.property("mod_description", description)
+        from(metadata) {
+            expand("mod_description" to description)
+        }
+    }
+
     named<ProcessResources>("processResources") {
         exclude {
             val awExclude = it.name.endsWith(".accesswidener") && it.name != "$minecraft.accesswidener"
@@ -35,9 +65,9 @@ tasks {
             return list
         }
 
-        val configurableDep = if (loader == "fabric") deps("configurable")?.let {
-            "\", \"configurable\": \"~${it.split("+")[0]}"
-        } ?: "" else ""
+        val configurableDep = if (loader == "fabric" && deps("configurable_mc") != null) {
+            "\", \"configurable\": \"~${deps("configurable")}"
+        } else ""
 
         val props = mapOf(
             "mod_id" to mod("id"),
@@ -46,11 +76,12 @@ tasks {
             "mod_description" to mod("description"),
             "mod_license" to mod("license"),
             "minecraft_version" to minecraft,
+            "configurable" to deps("configurable"),
             "minecraft_dependency" to listProp("mod.compatible_versions").first() + configurableDep,
         )
 
         inputs.properties(props)
-        filesMatching(listOf("fabric.mod.json", "META-INF/neoforge.mods.toml", "META-INF/mods.toml", "pack.mcmeta")) {
+        filesMatching(listOf("fabric.mod.json", "META-INF/neoforge.mods.toml", "META-INF/mods.toml")) {
             expand(props)
         }
     }

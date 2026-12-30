@@ -149,11 +149,14 @@ abstract class EntityMixin implements Errorable {
 	//?}
 
 	@ModifyReturnValue(
-			method = {
-					"isInvulnerableTo",
-					"method_64421",
-					"isInvulnerableToBase"
-			},
+			//? if >1.21.1 {
+			method = "isInvulnerableToBase",
+			//?} elif >1.20.1 {
+			/*//
+			method = {"isInvulnerableTo", "method_64421", "isInvulnerableToBase"},
+			*///?} else {
+			/*method = "isInvulnerableTo",
+			*///?}
 			at = @At("RETURN")
 	)
 	private boolean ignoreDamageWhenErrored(boolean original, @Local(argsOnly = true) DamageSource source) {

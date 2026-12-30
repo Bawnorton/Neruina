@@ -1,3 +1,11 @@
+# 3.3.6
+
+- Update to 26.4.1 on Fabric and NeoForge (@MCJEModder2026)
+- Update Deps
+- Fix missing libraries that could prevent submitting crash reports to GitHub
+- Add Japanese translations (@Raruasu)
+- New Icon
+
 # 3.3.5
 
 - Fix UUID parsing

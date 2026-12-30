@@ -1,51 +1,33 @@
-import neruina.utils.applyMixinDebugSettings
-import neruina.utils.deps
-import neruina.utils.mod
+import neruina.utils.*
 
 plugins {
-    kotlin("jvm")
+    `java-library`
     `maven-publish`
     id("net.neoforged.moddev")
     id("neruina.common")
     id("me.modmuss50.mod-publish-plugin")
-    id("com.google.devtools.ksp") version "2.2.0-2.0.2"
-    id("dev.kikugie.fletching-table.neoforge") version "0.1.0-alpha.15"
-    id("dev.isxander.secrets") version "0.1.0"
+    id("dev.kikugie.fletching-table.mixin")
+    id("dev.isxander.secrets")
 }
 
-repositories {
-    mavenLocal()
-    maven("https://maven.bawnorton.com/releases")
-    maven("https://maven.parchmentmc.org")
-    maven("https://repo.jenkins-ci.org/public/")
-}
-
-val minecraft: String by project
-val loader: String by project
+val minecraft = property("minecraft") as String
+val loader = property("loader") as String
 
 sc.properties.tags(minecraft)
 
 base.archivesName = "${mod("id")}-${mod("version")}+$minecraft-$loader"
 
+repositories {
+    maven("https://maven.bawnorton.com/releases")
+    maven("https://maven.kikugie.dev/releases")
+}
+
 dependencies {
-    deps("kohsuke_github") {
-        jarJar(implementation("org.kohsuke:github-api:$it") {
-            exclude("commons-io", "commons-io")
-            exclude("org.apache.commons", "commons-lang3")
-            exclude("com.fasterxml.jackson.core", "jackson-databind")
-            exclude("com.fasterxml.jackson.core", "jackson-annotations")
-            exclude("com.fasterxml.jackson.core", "jackson-core")
-        })
+    reportingLibraries().forEach { library ->
+        jarJar(implementation(library) { isTransitive = false })
     }
-    deps("http_core") {
-        jarJar(implementation("org.apache.httpcomponents:httpcore:$it")!!)
-    }
-    deps("http_client") {
-        jarJar(implementation("org.apache.httpcomponents:httpclient:$it")!!)
-    }
-    deps("configurable") {
-        implementation(annotationProcessor("com.bawnorton.configurable:configurable-$loader:$it")!!)
-    }
+
+    configureConfigurable("implementation")
 }
 
 java {
@@ -91,6 +73,7 @@ neoForge {
         }
 
         register("data") {
+            gameDirectory = layout.projectDirectory.dir("run/datagen")
             ideName = "NeoForge Data Generation $minecraft"
 
             if (stonecutter.eval(minecraft, ">1.21.1")) {
@@ -100,32 +83,28 @@ neoForge {
             }
             programArguments.addAll(
                 "--mod", "${mod("id")}",
-                "--output", project.file("src/main/generated").toString()
+                "--output", layout.projectDirectory.dir("src/main/generated").asFile.absolutePath
             )
         }
 
     }
 
     afterEvaluate {
-        runs.configureEach {
-            applyMixinDebugSettings(::jvmArgument, ::systemProperty)
+        runs.matching { it.name == "client" || it.name == "server" }.configureEach {
+            applyMixinDebugSettings(jvmArguments, systemProperties)
         }
     }
 
     mods {
-        create("${mod("id")}", Action {
-            sourceSet(sourceSets.main.get())
-        })
+        register(mod("id")!!) {
+            sourceSet(sourceSets["main"])
+        }
     }
 }
 
 fletchingTable {
-    mixins.register("main") {
-        mixin("default", "neruina.mixins.json")
-    }
-
-    j52j.register("main") {
-        extension("json", "*.json5")
+    mixins.configure(sourceSets.main) {
+        mixin("${mod("id")}.mixins.json")
     }
 }
 
@@ -138,22 +117,9 @@ stonecutter {
     }
 }
 
-
-sourceSets {
-    main {
-        resources {
-            srcDir("src/main/generated")
-        }
-    }
-}
-
 tasks {
     named("createMinecraftArtifacts") {
         dependsOn("stonecutterGenerate")
-    }
-
-    build {
-        dependsOn("runData")
     }
 
     register<Copy>("buildAndCollect") {
@@ -164,12 +130,8 @@ tasks {
     }
 
     processResources {
-        exclude("fabric.mod.json", "META-INF/mods.toml", "neruina-forge.mixins.json")
+        exclude("fabric.mod.json", "META-INF/mods.toml", "${mod("id")}-forge.mixins.json")
     }
-}
-
-val isPublishing = gradle.startParameter.taskNames.any {
-    it.contains("publish", ignoreCase = true)
 }
 
 extensions.configure<PublishingExtension> {
@@ -178,7 +140,7 @@ extensions.configure<PublishingExtension> {
             name = "bawnorton"
             url = uri("https://maven.bawnorton.com/releases")
 
-            if (isPublishing) {
+            if (isPublishing()) {
                 credentials {
                     username = onePassword["op://Private/Maven API Key/username"].get()
                     password = onePassword["op://Private/Maven API Key/credential"].get()

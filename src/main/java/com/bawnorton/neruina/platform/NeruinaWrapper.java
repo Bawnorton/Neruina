@@ -3,7 +3,7 @@ package com.bawnorton.neruina.platform;
 import com.bawnorton.neruina.Neruina;
 
 //? if fabric {
-import dev.kikugie.fletching_table.annotation.fabric.Entrypoint;
+import dev.kikugie.fletching_table.fabric.Entrypoint;
 import net.fabricmc.api.ModInitializer;
 
 @Entrypoint

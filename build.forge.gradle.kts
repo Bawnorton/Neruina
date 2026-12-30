@@ -1,55 +1,35 @@
-import neruina.utils.applyMixinDebugSettings
-import neruina.utils.deps
-import neruina.utils.mod
+import neruina.utils.*
 
 plugins {
-    kotlin("jvm")
+    `java-library`
     `maven-publish`
     id("net.neoforged.moddev.legacyforge")
     id("neruina.common")
     id("me.modmuss50.mod-publish-plugin")
-    id("com.google.devtools.ksp") version "2.2.0-2.0.2"
-    id("dev.kikugie.fletching-table") version "0.1.0-alpha.15"
-    id("dev.isxander.secrets") version "0.1.0"
+    id("dev.kikugie.fletching-table.mixin")
+    id("dev.isxander.secrets")
 }
 
 repositories {
-    mavenLocal()
-    maven("https://maven.bawnorton.com/releases")
-    maven("https://maven.parchmentmc.org")
-    maven("https://repo.jenkins-ci.org/public/")
     maven("https://maven.minecraftforge.net")
+    maven("https://maven.bawnorton.com/releases")
+    maven("https://maven.kikugie.dev/releases")
 }
 
-val minecraft: String by project
-val loader: String by project
+val minecraft = property("minecraft") as String
+val loader = property("loader") as String
 
 sc.properties.tags(minecraft)
 
 base.archivesName = "${mod("id")}-${mod("version")}+$minecraft-$loader"
 
 dependencies {
-    deps("kohsuke_github") {
-        jarJar(implementation("org.kohsuke:github-api:$it") {
-            exclude("commons-io", "commons-io")
-            exclude("org.apache.commons", "commons-lang3")
-            exclude("com.fasterxml.jackson.core", "jackson-databind")
-            exclude("com.fasterxml.jackson.core", "jackson-annotations")
-            exclude("com.fasterxml.jackson.core", "jackson-core")
-        })
-    }
-    deps("http_core") {
-        jarJar(implementation("org.apache.httpcomponents:httpcore:$it")!!)
-    }
-    deps("http_client") {
-        jarJar(implementation("org.apache.httpcomponents:httpclient:$it")!!)
-    }
-    deps("configurable") {
-        implementation(annotationProcessor("com.bawnorton.configurable:configurable-$loader:$it")!!)
+    reportingLibraries().forEach { library ->
+        jarJar(implementation(library) { isTransitive = false })
     }
 
-    implementation(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.3")!!)
-    jarJar(implementation("io.github.llamalad7:mixinextras-forge:0.5.3")!!)
+    implementation(annotationProcessor("io.github.llamalad7:mixinextras-common:${deps("mixinextras")}")!!)
+    jarJar(implementation("io.github.llamalad7:mixinextras-forge:${deps("mixinextras")}")!!)
 
     annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
 }
@@ -95,7 +75,7 @@ legacyForge {
 
     afterEvaluate {
         runs.configureEach {
-            applyMixinDebugSettings(::jvmArgument, ::systemProperty)
+            applyMixinDebugSettings(jvmArguments, systemProperties)
         }
     }
 }
@@ -106,12 +86,8 @@ mixin {
 }
 
 fletchingTable {
-    mixins.register("main") {
-        mixin("default", "${mod("id")}-forge.mixins.json")
-    }
-
-    j52j.register("main") {
-        extension("json", "*.json5")
+    mixins.configure(sourceSets.main) {
+        mixin("${mod("id")}-forge.mixins.json")
     }
 }
 
@@ -121,14 +97,6 @@ stonecutter {
     }
     replacements.string(eval(current.version, ">=1.21.11")) {
         replace("ResourceLocation", "Identifier")
-    }
-}
-
-sourceSets {
-    main {
-        resources {
-            srcDir("../1.20.1-fabric/src/main/generated")
-        }
     }
 }
 
@@ -145,12 +113,7 @@ tasks {
     }
 
     processResources {
-        dependsOn(":1.20.1-fabric:runDatagen")
-        exclude("fabric.mod.json", "**/neoforge.mods.toml", "neruina.mixins.json")
-    }
-
-    named<Jar>("sourcesJar") {
-        dependsOn(":1.20.1-fabric:runDatagen")
+        exclude("fabric.mod.json", "**/neoforge.mods.toml", "${mod("id")}.mixins.json")
     }
 
     named<Jar>("jar") {
@@ -170,17 +133,13 @@ tasks {
     }
 }
 
-val isPublishing = gradle.startParameter.taskNames.any {
-    it.contains("publish", ignoreCase = true)
-}
-
 extensions.configure<PublishingExtension> {
     repositories {
         maven {
             name = "bawnorton"
             url = uri("https://maven.bawnorton.com/releases")
 
-            if (isPublishing) {
+            if (isPublishing()) {
                 credentials {
                     username = onePassword["op://Private/Maven API Key/username"].get()
                     password = onePassword["op://Private/Maven API Key/credential"].get()
