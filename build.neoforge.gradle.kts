@@ -17,11 +17,6 @@ sc.properties.tags(minecraft)
 
 base.archivesName = "${mod("id")}-${mod("version")}+$minecraft-$loader"
 
-repositories {
-    maven("https://maven.bawnorton.com/releases")
-    maven("https://maven.kikugie.dev/releases")
-}
-
 dependencies {
     reportingLibraries().forEach { library ->
         jarJar(implementation(library) { isTransitive = false })

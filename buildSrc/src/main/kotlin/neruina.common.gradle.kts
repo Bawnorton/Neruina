@@ -18,6 +18,16 @@ val loader = name.substring(split + 1)
 
 repositories {
     mavenCentral()
+    exclusiveContent {
+        forRepositories(
+            maven("https://maven.kikugie.dev/snapshots"),
+            maven("https://maven.kikugie.dev/releases")
+        )
+        filter { includeGroup("dev.kikugie.fletching-table") }
+    }
+    maven("https://maven.bawnorton.com/releases") {
+        content { includeGroup("com.bawnorton.configurable") }
+    }
     maven("https://maven.quiltmc.org/repository/release/") {
         content { includeGroup("org.quiltmc.parsers") }
     }

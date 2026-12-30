@@ -20,11 +20,6 @@ sc.properties.tags(minecraft)
 
 base.archivesName = "${mod("id")}-${mod("version")}+$minecraft-$loader"
 
-repositories {
-    maven("https://maven.bawnorton.com/releases")
-    maven("https://maven.kikugie.dev/releases")
-}
-
 dependencies {
     minecraft("com.mojang:minecraft:$minecraft")
 

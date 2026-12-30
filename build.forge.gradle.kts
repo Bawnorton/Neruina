@@ -12,8 +12,6 @@ plugins {
 
 repositories {
     maven("https://maven.minecraftforge.net")
-    maven("https://maven.bawnorton.com/releases")
-    maven("https://maven.kikugie.dev/releases")
 }
 
 val minecraft = property("minecraft") as String

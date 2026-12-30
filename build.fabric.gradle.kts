@@ -13,11 +13,6 @@ plugins {
     id("dev.isxander.secrets")
 }
 
-repositories {
-    maven("https://maven.bawnorton.com/releases")
-    maven("https://maven.kikugie.dev/releases")
-}
-
 val minecraft = property("minecraft") as String
 val loader = property("loader") as String
 

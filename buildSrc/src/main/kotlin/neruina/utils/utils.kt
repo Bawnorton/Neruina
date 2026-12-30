@@ -38,7 +38,6 @@ fun Project.configureConfigurable(configuration: String) {
     val loader = property("loader")
     val configurable = dependencies.create("com.bawnorton.configurable:configurable-$loader:$configurableVersion+$mcVersion") as ExternalModuleDependency
     if (loader == "fabric") {
-        // Configurable can target several Minecraft versions. Use this project's Fabric API.
         configurable.exclude(mapOf("group" to "net.fabricmc.fabric-api", "module" to "fabric-api"))
     }
     dependencies.add(configuration, configurable)
