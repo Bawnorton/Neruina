@@ -8,7 +8,7 @@
   "commands.neruina.id.item_stack.not_errored": "Стопка предметов %s [%s] не имеет ошибок.",
   "commands.neruina.id.tooltip": "Нажмите, чтобы скопировать в буфер обмена.",
   "commands.neruina.info.block_entity": "Блок [%s] в (%s) приостановлен.",
-  "commands.neruina.info.block_state": "Block [%s] at is suspended.",
+  "commands.neruina.info.block_state": "Блок %s приостановлен.",
   "commands.neruina.info.entity": "Сущность [%s] в (%s) приостановлена.",
   "commands.neruina.info.item_stack": "Стопка предметов [%s] приостановлена.",
   "commands.neruina.info.not_found": "Не удалось получить информацию об указанной тактовой записи. Возможно, она была выгружена, удалена или очищена.",
