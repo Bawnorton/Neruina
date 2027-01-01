@@ -45,6 +45,9 @@ legacyForge {
         register(mod("id")!!) {
             sourceSet(sourceSets["main"])
         }
+        register("neruina_test") {
+            sourceSet(sourceSets["gametest"])
+        }
     }
 
     deps("parchment") {
@@ -58,6 +61,9 @@ legacyForge {
     runs {
         all {
             gameDirectory = rootProject.file("run")
+            if (name != "gameTestServer") {
+                loadedMods.set(listOf(mods.getByName(mod("id")!!)))
+            }
         }
 
         register("client") {
@@ -69,10 +75,18 @@ legacyForge {
 
             systemProperty("terminal.ansi", "true")
         }
+
+        register("gameTestServer") {
+            ideName = "Forge GameTest Server $minecraft"
+            type = "gameTestServer"
+            sourceSet = sourceSets["gametest"]
+            gameDirectory = layout.buildDirectory.dir("run/gameTestServer")
+            systemProperty("forge.enabledGameTestNamespaces", "neruina_test")
+        }
     }
 
     afterEvaluate {
-        runs.configureEach {
+        runs.named("client") {
             applyMixinDebugSettings(jvmArguments, systemProperties)
         }
     }

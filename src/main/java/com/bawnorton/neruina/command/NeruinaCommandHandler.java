@@ -1,7 +1,6 @@
 package com.bawnorton.neruina.command;
 
 import com.bawnorton.neruina.Neruina;
-import com.bawnorton.neruina.config.Config;
 import com.bawnorton.neruina.extend.Errorable;
 import com.bawnorton.neruina.handler.MessageHandler;
 import com.bawnorton.neruina.handler.TickHandler;
@@ -44,7 +43,7 @@ public final class NeruinaCommandHandler {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("neruina")
-						.requires(source -> PermissionWrapper.hasPermission(source, Config.minPermissionLevelForCommands))
+						.requires(PermissionWrapper.commandRequirement())
 						//? if >1.20.1 {
 						.then(Commands.literal("reload")
 								.executes(context -> {

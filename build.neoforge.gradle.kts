@@ -39,6 +39,15 @@ java {
 neoForge {
     version = deps("neoforge")
 
+    mods {
+        register(mod("id")!!) {
+            sourceSet(sourceSets["main"])
+        }
+        register("neruina_test") {
+            sourceSet(sourceSets["gametest"])
+        }
+    }
+
     deps("parchment") {
         if (stonecutter.eval(stonecutter.current.version, "<=1.21.11")) {
             parchment {
@@ -52,6 +61,9 @@ neoForge {
     runs {
         all {
             gameDirectory = rootProject.file("run")
+            if (name != "gameTestServer") {
+                loadedMods.set(listOf(mods.getByName(mod("id")!!)))
+            }
         }
 
         register("client") {
@@ -65,6 +77,18 @@ neoForge {
         register("server") {
             ideName = "NeoForge Server $minecraft"
             server()
+        }
+
+        register("gameTestServer") {
+            ideName = "NeoForge GameTest Server $minecraft"
+            type = "gameTestServer"
+            sourceSet = sourceSets["gametest"]
+            gameDirectory = layout.buildDirectory.dir("run/gameTestServer")
+            if (stonecutter.eval(minecraft, ">=1.21.5")) {
+                programArguments.addAll("--tests", "neruina_test:*", "--report", "reports/gameTest.xml")
+            } else {
+                systemProperty("neoforge.enabledGameTestNamespaces", "neruina_test")
+            }
         }
 
         register("data") {
@@ -87,12 +111,6 @@ neoForge {
     afterEvaluate {
         runs.matching { it.name == "client" || it.name == "server" }.configureEach {
             applyMixinDebugSettings(jvmArguments, systemProperties)
-        }
-    }
-
-    mods {
-        register(mod("id")!!) {
-            sourceSet(sourceSets["main"])
         }
     }
 }

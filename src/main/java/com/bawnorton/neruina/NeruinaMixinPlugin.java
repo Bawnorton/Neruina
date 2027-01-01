@@ -1,7 +1,6 @@
 package com.bawnorton.neruina;
 
 import com.bawnorton.neruina.util.annotation.ConditionalMixin;
-import com.bawnorton.neruina.util.annotation.DevOnly;
 import com.bawnorton.neruina.util.annotation.ModLoaderMixin;
 import com.bawnorton.neruina.util.annotation.Version;
 import com.bawnorton.neruina.platform.ModLoader;
@@ -84,8 +83,6 @@ public class NeruinaMixinPlugin implements IMixinConfigPlugin {
 								Platform.getModLoader()
 						));
 					}
-				} else if (node.desc.equals(Type.getDescriptor(DevOnly.class))) {
-					shouldApply = Platform.isDev();
 				}
 				if (!shouldApply) break;
 			}

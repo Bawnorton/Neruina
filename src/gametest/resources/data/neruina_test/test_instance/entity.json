@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "neruina_test:entity",
+  "structure": "neruina_test:empty",
+  "max_ticks": 100
+}

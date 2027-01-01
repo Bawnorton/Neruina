@@ -58,10 +58,6 @@ public final class Platform {
 	public static boolean isClient() {
 		return FabricLoader.getInstance().getEnvironmentType().equals(EnvType.CLIENT);
 	}
-
-	public static boolean isDev() {
-		return FabricLoader.getInstance().isDevelopmentEnvironment();
-	}
 }
 //?} elif neoforge {
 /*import java.util.List;
@@ -83,7 +79,7 @@ public final class Platform {
 	}
 
 	//? if >=1.21.10 {
-	/^public static boolean isModLoaded(String modid) {
+	public static boolean isModLoaded(String modid) {
 		List<ModInfo> mods = FMLLoader.getCurrent().getLoadingModList().getMods();
 		for (ModInfo mod : mods) {
 			if (mod.getModId().equals(modid)) {
@@ -120,12 +116,8 @@ public final class Platform {
 	public static boolean isClient() {
 		return FMLLoader.getCurrent().getDist().isClient();
 	}
-
-	public static boolean isDev() {
-		return !FMLLoader.getCurrent().isProduction();
-	}
-	^///?} else {
-	public static boolean isModLoaded(String modid) {
+	//?} else {
+	/^public static boolean isModLoaded(String modid) {
 		List<ModInfo> mods = LoadingModList.get().getMods();
 		for (ModInfo mod : mods) {
 			if (mod.getModId().equals(modid)) {
@@ -162,11 +154,7 @@ public final class Platform {
 	public static boolean isClient() {
 		return FMLLoader.getDist().isClient();
 	}
-
-	public static boolean isDev() {
-		return !FMLLoader.isProduction();
-	}
-	//?}
+	^///?}
 }
 *///?} elif forge {
 
@@ -214,10 +202,6 @@ public final class Platform {
 
 	public static boolean isClient() {
 		return FMLLoader.getDist().isClient();
-	}
-
-	public static boolean isDev() {
-		return !FMLLoader.isProduction();
 	}
 
 	public static String getModVersion(String modid) {

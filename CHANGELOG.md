@@ -1,3 +1,8 @@
+# 3.3.7
+
+- Fix [#202](https://github.com/Bawnorton/Neruina/issues/202)
+- Add gametests
+
 # 3.3.6
 
 - Update to 26.4.1 on Fabric and NeoForge (@MCJEModder2026)

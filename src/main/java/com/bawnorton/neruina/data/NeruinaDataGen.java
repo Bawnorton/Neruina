@@ -23,14 +23,14 @@ public final class NeruinaDataGen implements DataGeneratorEntrypoint {
 //?} else {
 /*import com.bawnorton.neruina.Neruina;
 //? if neoforge {
-import net.neoforged.bus.api.SubscribeEvent;
+/^import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
-//?} else {
-/^import net.minecraftforge.data.event.GatherDataEvent;
+^///?} else {
+import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-^///?}
+//?}
 
 @EventBusSubscriber(modid = Neruina.MOD_ID)
 public final class NeruinaDataGen {

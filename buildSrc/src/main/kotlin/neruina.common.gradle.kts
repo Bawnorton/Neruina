@@ -3,6 +3,7 @@ import neruina.utils.mod
 
 plugins {
     idea
+    java
 }
 
 idea {
@@ -15,6 +16,41 @@ idea {
 val split = name.lastIndexOf('-')
 val minecraft: String = name.substring(0, split)
 val loader = name.substring(split + 1)
+
+val main = sourceSets.main.get()
+val gametest = sourceSets.create("gametest") {
+    compileClasspath += main.output
+    runtimeClasspath += main.output
+    configurations[compileClasspathConfigurationName].extendsFrom(configurations[main.compileClasspathConfigurationName])
+    configurations[runtimeClasspathConfigurationName].extendsFrom(configurations[main.runtimeClasspathConfigurationName])
+}
+
+tasks.named<ProcessResources>(gametest.processResourcesTaskName) {
+    when (loader) {
+        "fabric" -> include("fabric.mod.json")
+        "forge" -> {
+            include("META-INF/mods.toml", "pack.mcmeta", "data/*/structure/**")
+            eachFile { path = path.replace("/structure/", "/structures/") }
+        }
+        "neoforge" -> {
+            include("META-INF/neoforge.mods.toml", "data/**")
+            if (minecraft == "1.21.1") exclude("data/*/test_instance/**")
+        }
+    }
+}
+
+if (loader == "fabric" || (loader == "neoforge" && minecraft != "1.21.1")) {
+    val report = layout.buildDirectory.file("run/gameTestServer/reports/gameTest.xml")
+    tasks.matching { it.name == "runGameTestServer" }.configureEach {
+        doFirst {
+            report.get().asFile.parentFile.mkdirs()
+            report.get().asFile.delete()
+        }
+        doLast {
+            check(report.get().asFile.readText().contains("<testcase ")) { "No Neruina GameTests ran" }
+        }
+    }
+}
 
 repositories {
     mavenCentral()
