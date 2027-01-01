@@ -72,14 +72,14 @@ loom {
         server()
         displayName = "Fabric Game Tests $minecraft"
         sourceSet = "gametest"
-        runDirectory = layout.buildDirectory.dir("run/gameTestServer")
+        runDirectory = fabricBuildRunDirectory("gameTestServer")
         systemProperties.put("fabric-api.gametest", "")
         systemProperties.put("fabric-api.gametest.filter", "neruina_test:*")
-        systemProperties.put("fabric-api.gametest.report-file", "reports/gameTest.xml")
+        systemProperties.put("fabric-api.gametest.report-file", gameTestReport.map { it.asFile.absolutePath })
     }
 
     runConfigs["datagen"].apply {
-        runDirectory = layout.projectDirectory.dir("run/datagen")
+        runDirectory = fabricBuildRunDirectory("datagen")
         displayName = "Fabric Data Generation $minecraft"
     }
 

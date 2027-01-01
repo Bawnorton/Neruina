@@ -1,4 +1,5 @@
 import neruina.utils.deps
+import neruina.utils.gameTestReport
 import neruina.utils.mod
 
 plugins {
@@ -39,19 +40,6 @@ tasks.named<ProcessResources>(gametest.processResourcesTaskName) {
     }
 }
 
-if (loader == "fabric" || (loader == "neoforge" && minecraft != "1.21.1")) {
-    val report = layout.buildDirectory.file("run/gameTestServer/reports/gameTest.xml")
-    tasks.matching { it.name == "runGameTestServer" }.configureEach {
-        doFirst {
-            report.get().asFile.parentFile.mkdirs()
-            report.get().asFile.delete()
-        }
-        doLast {
-            check(report.get().asFile.readText().contains("<testcase ")) { "No Neruina GameTests ran" }
-        }
-    }
-}
-
 repositories {
     mavenCentral()
     exclusiveContent {
@@ -83,6 +71,34 @@ tasks {
     }
     val packDir = if (loader == "forge") "../${minecraft}-fabric" else "."
     val metadata = layout.projectDirectory.file("$packDir/src/main/generated/pack.mcmeta")
+    val report = gameTestReport
+
+    named("check") {
+        dependsOn("runGameTestServer")
+    }
+
+    matching { it.name == datagen || it.name == "runGameTestServer" }.configureEach {
+        val testing = name == "runGameTestServer"
+        inputs.files(main.allSource).withPropertyName("mainSources").withPathSensitivity(PathSensitivity.RELATIVE)
+        if (loader != "fabric") {
+            inputs.files(named(if (testing) "prepareGameTestServerRun" else "prepareDataRun"))
+                .withPropertyName("launchArguments")
+        }
+
+        if (testing) {
+            inputs.files(gametest.allSource).withPropertyName("gameTestSources").withPathSensitivity(PathSensitivity.RELATIVE)
+            outputs.file(report)
+            doFirst {
+                report.get().asFile.delete()
+            }
+            doLast {
+                check(report.get().asFile.readText().contains("<testcase ")) { "No Neruina GameTests ran" }
+            }
+        } else {
+            outputs.file(metadata)
+        }
+    }
+
     withType<Jar>().matching { it.name == "jar" || it.name == "sourcesJar" }.configureEach {
         dependsOn(datagen)
         inputs.file(metadata)

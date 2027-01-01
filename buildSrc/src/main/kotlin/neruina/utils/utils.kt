@@ -3,8 +3,33 @@ package neruina.utils
 import org.gradle.api.Project
 import org.gradle.api.artifacts.ExternalModuleDependency
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.file.Directory
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
+import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.Delete
+
+val Project.gameTestReport get() = layout.buildDirectory.file("run/gameTestServer/reports/gameTest.xml")
+
+fun Project.fabricBuildRunDirectory(run: String): Provider<Directory> {
+    val scratch = layout.buildDirectory.dir("tmp/loom/$run")
+    val results = layout.buildDirectory.dir("run/$run")
+    val suffix = run.replaceFirstChar(Char::uppercaseChar)
+    val cleanup = tasks.register("clean${suffix}RunDirectory", Delete::class.java) {
+        delete(scratch)
+        onlyIf { scratch.get().asFile.isDirectory }
+        doFirst {
+            for (path in listOf("logs", "crash-reports")) {
+                val source = scratch.get().dir(path).asFile
+                if (source.isDirectory) {
+                    source.copyRecursively(results.get().dir(path).asFile, overwrite = true)
+                }
+            }
+        }
+    }
+    tasks.matching { it.name == "run$suffix" }.configureEach { finalizedBy(cleanup) }
+    return scratch
+}
 
 fun Project.deps(name: String): String? = findProperty("deps.${name}") as String?
 fun Project.deps(name: String, consumer: (prop: String) -> Unit) = deps(name)?.let(consumer)

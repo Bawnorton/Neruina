@@ -20,6 +20,10 @@ public final class ForgeGameTests {
 *///?} elif !fabric {
 /*import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GlobalTestReporter;
+import net.minecraft.gametest.framework.JUnitLikeTestReporter;
+import java.io.File;
+import javax.xml.parsers.ParserConfigurationException;
 //? if forge {
 /^import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -34,6 +38,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("neruina_test")
 @PrefixGameTestTemplate(false)
 public final class ForgeGameTests {
+	public ForgeGameTests() throws ParserConfigurationException {
+		GlobalTestReporter.replaceWith(new JUnitLikeTestReporter(new File("reports/gameTest.xml")));
+	}
+
 	@GameTest(template = "empty")
 	public static void entity(GameTestHelper helper) {
 		NeruinaGameTests.entity(helper);
